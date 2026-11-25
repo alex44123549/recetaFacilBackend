@@ -1,0 +1,76 @@
+services:
+  mysql:
+    image: mysql:5.7
+    container_name: mysql_db
+    restart: always
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASS:?DB_PASS must be set in .env}
+      MYSQL_DATABASE: ${DB_NAME:?DB_NAME must be set in .env}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - app_network
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: phpmyadmin
+    restart: always
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+    depends_on:
+      - mysql
+    networks:
+      - app_network
+
+  php_apache:
+    image: php:8.4-apache
+    container_name: php_apache
+    restart: always
+    ports:
+      - "8080:80"
+    volumes:
+      - .:/var/www/html
+    command: >
+      bash -c "apt-get update &&
+               apt-get install -y libzip-dev unzip &&
+               docker-php-ext-install pdo pdo_mysql mysqli &&
+               a2enmod rewrite &&
+               sed -i 's|DocumentRoot .*|DocumentRoot /var/www/html/public|g' /etc/apache2/sites-available/000-default.conf &&
+               sed -i 's/AllowOverride None/AllowOverride All/' /etc/apache2/apache2.conf &&
+               echo 'ServerName localhost' >> /etc/apache2/apache2.conf &&
+               apache2-foreground"
+    networks:
+      - app_network
+
+  redis:
+    image: redis/redis-stack
+    container_name: redis
+    restart: always
+    ports:
+      - "6379:6379"
+      - "8001:8001"
+    volumes:
+      - redis_data:/data
+    networks:
+      - app_network
+
+  redis_insight:
+    image: redis/redisinsight:latest
+    container_name: redis_insight
+    restart: always
+    ports:
+      - "5540:5540"
+    networks:
+      - app_network
+
+networks:
+  app_network:
+
+volumes:
+  mysql_data:
+  redis_data:
