@@ -1,0 +1,3 @@
+
+# Logs de JWT: guardan tokens de sesión
+*.log
