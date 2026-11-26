@@ -1,0 +1,12 @@
+{
+    // No vigilar ni buscar dentro de las librerías: son miles de archivos que no se editan
+    "files.watcherExclude": {
+        "**/vendor/**": true,
+        "**/.git/objects/**": true,
+        "**/var/**": true,
+        "**/logs/**": true
+    },
+    "search.exclude": {
+        "**/vendor": true
+    }
+}

@@ -1,0 +1,49 @@
+# Ambiente local. Puertos solo en 127.0.0.1: la clave de MySQL es de prueba.
+name: recetafacil
+services:
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: rf_nginx
+    ports: ["127.0.0.1:8090:80"]
+    volumes:
+      - ./public:/var/www/html/public:ro
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on: [php]
+
+  php:
+    build: ./docker/php
+    container_name: rf_php
+    volumes:
+      - ./:/var/www/html
+      - ./docker/php/avisos.php:/usr/local/etc/php/avisos.php:ro
+      - ./docker/php/avisos.ini:/usr/local/etc/php/conf.d/avisos.ini:ro
+    depends_on:
+      mysql_db: { condition: service_healthy }
+      redis: { condition: service_started }
+
+  mysql_db:
+    image: mysql:8.0
+    container_name: rf_mysql
+    ports: ["127.0.0.1:3307:3306"]
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASS}
+      MYSQL_DATABASE: ${DB_NAME}
+    volumes:
+      - rf_mysql:/var/lib/mysql
+      # Solo en el primer arranque (volumen vacío): estructura, migraciones y datos de prueba
+      - ./docker/mysql/init:/docker-entrypoint-initdb.d:ro
+      - ./database:/database:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      retries: 30
+
+  redis:
+    image: redis/redis-stack
+    container_name: rf_redis
+    ports: ["127.0.0.1:6379:6379", "127.0.0.1:8001:8001"]
+    volumes: ["rf_redis:/data"]
+
+volumes:
+  rf_mysql:
+  rf_redis:

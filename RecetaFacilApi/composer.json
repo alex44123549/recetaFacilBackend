@@ -1,0 +1,22 @@
+{
+    "name": "recetafacil/api",
+    "description": "Backend de Receta Fácil: rutas, controladores, modelos y servicios",
+    "type": "project",
+    "require": {
+        "php": "^8.2",
+        "slim/slim": "^4.10",
+        "slim/psr7": "^1.5",
+        "vlucas/phpdotenv": "^5.6",
+        "gabordemooij/redbean": "^5.7",
+        "phpmailer/phpmailer": "^6.10"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/"
+        }
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "sort-packages": true
+    }
+}
