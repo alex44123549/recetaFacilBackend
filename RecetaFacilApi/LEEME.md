@@ -10,6 +10,9 @@ cd ~/recetaFacil/recetaFacilBackend/RecetaFacilApi
 docker compose up -d
 ```
 
+phpMyAdmin queda disponible en `http://localhost:8081`. Inicia sesión con servidor `mysql_db`, usuario `root` y
+la contraseña `DB_PASS` definida en `.env`. El puerto está ligado a `127.0.0.1`, así que no queda expuesto a la red.
+
 Volver al backend viejo: `down` aquí y `up -d` en `../RecetaFacil.com`. Usan los mismos contenedores y la misma
 base de datos (volumen `recetafacil_rf_mysql`), así que no se pueden tener los dos arriba a la vez.
 
@@ -63,13 +66,24 @@ de la última semana.
 - **Diferencia menor:** sin `mail` en el cuerpo, las rutas con sesión responden 401 "Sesión no válida o expirada"
   (antes era un error 500).
 
+## Colecciones
+
+Las rutas de colecciones requieren `mail` y `token` en el formulario. La propiedad de la colección y de las recetas
+se obtiene de la sesión, no de un identificador de usuario enviado por el navegador.
+
+- `POST /Recetas/createCollection`: `{ nombre }`.
+- `POST /Recetas/viewAllCollection`: `{ getAllCollection: 1 }`.
+- `POST /Recetas/viewCollection`: `{ id }`, devuelve las recetas asociadas.
+- `POST /Recetas/addRecipeToCollection`: `{ collectionId, recipeId }`; `recipeId` es el ID de la receta guardada
+  del usuario (`rfrecetas.id`), no el ID del catálogo (`rfrecipes.id`).
+- `POST /Recetas/removeRecipeFromCollection`: `{ collectionId, recipeId }`.
+- `POST /Recetas/deleteCollection`: `{ id }`; elimina la colección y sus vínculos, no las recetas guardadas.
+
 ## Lo que sigue roto (se dejó igual a propósito)
 
 - Inicio de sesión de una cuenta sin verificar: reenvía el código **sin revisar la clave**.
 - `displayErrorDetails` en `true` (muestra el error interno).
 - `/Reports/home` con 0 recetas: "Division by zero". Las colecciones del día siempre fallan (alias `rfre`).
-- `viewAllCollection`: error de `GROUP BY` con `only_full_group_by` de MySQL 8.
-- `createCollection` no guarda nombre ni usuario; `viewCollection` no está implementado (500).
 - `SendTemporalPassword` no hace nada.
 - `GET /Services/loginUser/{correo}` dice sin sesión si un correo existe y su id.
 - Todas las respuestas salen con HTTP 200 y el código real adentro (menos los 401 de sesión).
