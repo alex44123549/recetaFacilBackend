@@ -189,10 +189,12 @@ class RecetasModel
                 return ['Code' => 200, 'Message' => 'La receta ya está en esta colección'];
             }
 
-            $detalle = R::dispense('rfcoleccionrecetas_details');
-            $detalle->id_collect_recipe = (int) $idColeccion;
-            $detalle->id_recipe = (int) $idReceta;
-            R::store($detalle);
+            // INSERT directo: R::dispense solo acepta tipos [a-z0-9] y esta tabla lleva guion bajo
+            // ("Invalid bean type: rfcoleccionrecetas_details").
+            R::exec(
+                'INSERT INTO rfcoleccionrecetas_details (id_collect_recipe, id_recipe) VALUES (?, ?)',
+                [(int) $idColeccion, (int) $idReceta]
+            );
 
             return ['Code' => 201, 'Message' => 'Receta agregada a la colección'];
         } catch (\Exception $e) {
